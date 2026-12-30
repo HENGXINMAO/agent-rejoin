@@ -108,6 +108,35 @@ test("bad input is rejected before serving", () => {
     assert.throws(() => readTrace(text));
   }
 });
+test("explicit success replays like a legacy finish and keeps the result", () => {
+  const events = frames.map((frame) => frame.event);
+  const finish = {
+    ...events.at(-1),
+    outcome: { type: "success" },
+    result: { station: "York" },
+  };
+  const explicit = readTrace(encode([...events.slice(0, -1), finish]));
+  assert.deepEqual(explicit.at(-1).event, finish);
+  assert.deepEqual(explicit.reduce(step, initial()), final);
+  assert.deepEqual(audit(explicit), audit(frames));
+});
+test("interrupts and malformed outcomes cannot count as success", () => {
+  for (const outcome of [
+    { type: "interrupt", interrupts: [{ id: "approval" }] },
+    { type: "unknown" },
+    {},
+    null,
+    false,
+    0,
+    "",
+  ]) {
+    const finish = { ...frames.at(-1).event, outcome };
+    assert.throws(
+      () => readTrace(encode([frames[0].event, finish])),
+      /Event 2: Unsupported run outcome/,
+    );
+  }
+});
 test("recorded error is terminal even with unfinished output", () => {
   const s = readTrace(
     encode([
