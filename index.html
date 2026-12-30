@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Agent Rejoin · SSE replay lab</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="desk.css" />
+    <script type="module" src="desk.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap brand">
+        <svg viewBox="0 0 36 30" width="35" height="30" aria-hidden="true">
+          <path
+            d="M1 7h8c9 0 9 16 18 16h8M1 23h8c9 0 9-16 18-16h8"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="4"
+          />
+          <path d="M24 3v8m0 8v8" stroke="currentColor" stroke-width="3" />
+        </svg>
+        <b>Agent Rejoin</b><span class="label">SSE replay lab</span
+        ><code id="run"></code>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <h1>What survives a reconnect?</h1>
+          <p>
+            One recorded agent run, two ways of restoring a chat. No tools
+            execute during replay.
+          </p>
+        </div>
+      </div>
+      <section class="console" aria-label="Replay controls">
+        <form id="controls">
+          <label for="cut">Disconnect after<select id="cut"></select></label>
+          <label for="overlap"
+            >Repeat on reconnect<select id="overlap"></select
+          ></label>
+          <button id="play" type="submit" disabled>Replay run</button>
+        </form>
+        <div class="rail" id="rail" aria-label="Frame delivery"></div>
+        <div class="line">
+          <div>
+            <span id="light"></span
+            ><strong id="phase" role="status">Ready</strong
+            ><span id="stats"></span>
+          </div>
+          <span class="mono" id="marker"></span>
+        </div>
+      </section>
+      <div id="error" role="alert" hidden></div>
+      <div class="pair">
+        <section class="pane" aria-labelledby="before">
+          <div class="line">
+            <h2 id="before">Append only</h2>
+            <span class="flag" id="unsafeCount">Waiting</span>
+          </div>
+          <div id="unsafe"></div>
+        </section>
+        <section class="pane" aria-labelledby="after">
+          <div class="line">
+            <h2 id="after">Cursor checked</h2>
+            <span class="flag" id="safeCount">Waiting</span>
+          </div>
+          <div id="safe"></div>
+        </section>
+      </div>
+      <section class="line audit">
+        <div>
+          <div class="label">Redelivery checks</div>
+          <h2 id="overview">Analyzing the recording…</h2>
+          <p id="witness"></p>
+        </div>
+        <div class="jump">
+          <button id="first" disabled>Replay first failure ↗</button
+          ><button
+            id="inspect"
+            aria-expanded="false"
+            aria-controls="matrix"
+            disabled
+          >
+            Show matrix
+          </button>
+        </div>
+      </section>
+      <section id="matrix" hidden>
+        <p>
+          Each row tests the state after a prefix. Each cell repeats just one
+          earlier event. Select a cell to replay the whole suffix starting
+          there. The final row is diagnostic only.
+        </p>
+        <div class="legend">
+          <span>Unchanged</span><span>State changed</span>
+        </div>
+        <div class="tableWrap">
+          <table
+            aria-label="Append-only redelivery failures"
+            id="cells"
+          ></table>
+        </div>
+      </section>
+      <footer>
+        AG-UI event subset · Immutable fixture · Last-Event-ID reconnect
+      </footer>
+    </main>
+  </body>
+</html>
