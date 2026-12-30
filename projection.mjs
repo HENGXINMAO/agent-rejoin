@@ -84,9 +84,10 @@ function update(previous, frame, checked) {
       block.result = e.content;
       break;
     case "RUN_FINISHED":
+      need(e.runId === run && e.threadId === s.thread, "Unexpected finish");
       need(
-        e.runId === run && e.threadId === s.thread && !e.outcome,
-        "Unexpected finish",
+        e.outcome === undefined || e.outcome?.type === "success",
+        "Unsupported run outcome",
       );
       need(
         s.blocks.every((b) => b.closed),

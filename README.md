@@ -72,6 +72,8 @@ The server reads one immutable recording at startup. Supply a filename with `nod
 
 Use one JSON object per nonempty line. The supported [AG-UI event](https://docs.ag-ui.com/concepts/events) subset consists of `RUN_STARTED`, assistant `TEXT_MESSAGE_START/CONTENT/END`, `TOOL_CALL_START/ARGS/END/RESULT`, and a terminal `RUN_FINISHED` or `RUN_ERROR`. See [train.ndjson](train.ndjson) for exact fields. The run ID must use 1–100 ASCII letters, digits, hyphens or underscores. Inputs are limited to 2–200 events and 512 KiB. JavaScript number semantics apply.
 
+For a completed run, `RUN_FINISHED` accepts both an omitted `outcome` and an explicit `"outcome":{"type":"success"}`. An optional `result` stays on the event for custom reducers. An interrupt pauses the run, so the lab rejects it as an unsupported outcome.
+
 This is a fault-injection lab with a custom transport envelope. It does not implement full AG-UI transport negotiation, snapshots, interrupts or durable agent execution. The desk renders recorded tool calls as text. It never dispatches them. Use short fixtures since large intermediate states can make the in-process audit expensive.
 
 Motivated by public reports on [SSE cursor preservation](https://github.com/ag-ui-protocol/ag-ui/issues/1852), [duplicate text after reconnect](https://github.com/vercel/ai/issues/22288) and [passive tool replay](https://github.com/CopilotKit/CopilotKit/issues/6101).
